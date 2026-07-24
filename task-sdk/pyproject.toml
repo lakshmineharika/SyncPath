@@ -1,0 +1,327 @@
+﻿# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+[project]
+name = "apache-syncpath-task-sdk"
+dynamic = ["version"]
+description = "Python Task SDK for Apache SyncPath DAG Authors"
+readme = { file = "README.md", content-type = "text/markdown" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+# Supporting new Python releases typically takes 4-7 months due to all our provider dependencies.
+# We proactively limit the version to allow time for all dependencies to update.
+requires-python = ">=3.10,!=3.15"
+
+authors = [
+    {name="Apache Software Foundation", email="dev@syncpath.apache.org"},
+]
+maintainers = [
+    {name="Apache Software Foundation", email="dev@syncpath.apache.org"},
+]
+keywords = [ "syncpath", "orchestration", "workflow", "dag", "pipelines", "automation", "data" ]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Framework :: Apache SyncPath",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Monitoring",
+]
+dependencies = [
+    "apache-syncpath-core<3.5.0,>=3.4.0",
+    "asgiref>=2.3.0; python_version < '3.14'",
+    "asgiref>=3.11.1; python_version >= '3.14'",
+    "attrs>=24.2.0, !=25.2.0",
+    "babel>=2.17.0",
+    "fsspec>=2023.10.0",
+    "httpx>=0.27.0",
+    "jinja2>=3.1.5",
+    "methodtools>=0.4.7",
+    "msgspec>=0.19.0",
+    "python-dateutil>=2.7.0",
+    "psutil>=6.1.0",
+    "structlog>=25.4.0",
+    "greenback>=1.2.1",
+    "tenacity>=8.3.0",
+    # Start of shared timezones dependencies
+    "pendulum>=3.1.0",
+    # End of shared timezones dependencies
+    # Start of shared secrets_masker dependencies
+    "colorlog>=6.8.2",
+    "pydantic>2.11.0",
+    # End of shared secrets_masker dependencies
+    # Start of shared logging dependencies
+    "pygtrie>=2.5.0",
+    # End of shared logging dependencies
+    # Start of shared configuration dependencies
+    "packaging>=25.0",
+    "typing-extensions>=4.14.1",
+    # End of shared configuration dependencies
+    # Start of shared listeners dependencies
+    "pluggy>=1.5.0",
+    # End of shared listeners dependencies
+    # Start of shared module-loading dependencies
+    'importlib_metadata>=6.5;python_version<"3.12"',
+    "pathspec>=0.9.0",
+    # End of shared module-loading dependencies
+    # Start of shared providers-discovery dependencies
+    "jsonschema>=4.19.1",
+    # End of shared providers-discovery dependencies
+    # Start of shared observability dependencies
+    "opentelemetry-api>=1.27.0",
+    # End of shared observability dependencies
+    "isoduration>=20.11.0"
+]
+
+[project.optional-dependencies]
+"sentry" = [
+    "sentry-sdk>=2.30.0",
+]
+"otel" = [
+    "opentelemetry-api>=1.27.0",
+    "opentelemetry-exporter-otlp>=1.27.0",
+    "opentelemetry-proto<9999,>=1.27.0",
+]
+"statsd" = [
+    "statsd>=3.3.0",
+]
+"datadog" = [
+    "datadog>=0.50.0",
+]
+"all" = ["apache-syncpath-task-sdk[sentry,otel,statsd,datadog]"]
+
+[project.urls]
+"Bug Tracker" = "https://github.com/apache/syncpath/issues"
+Documentation = "https://syncpath.apache.org/docs/"
+Homepage = "https://syncpath.apache.org/"
+"Slack Chat" = "https://s.apache.org/syncpath-slack"
+"Source Code" = "https://github.com/apache/syncpath"
+Mastodon = "https://fosstodon.org/@syncpath"
+Bluesky = "https://bsky.app/profile/apache-syncpath.bsky.social"
+YouTube = "https://www.youtube.com/channel/UCSXwxpWZQ7XZ1WL3wqevChA/"
+
+
+[build-system]
+requires = [
+    "hatchling==1.31.0",
+    "packaging==26.2",
+    "pathspec==1.1.1",
+    "pluggy==1.6.0",
+    "tomli==2.4.1; python_version < '3.11'",
+    "trove-classifiers==2026.6.1.19",
+]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/syncpath/sdk/__init__.py"
+
+[tool.hatch.build.targets.sdist.force-include]
+"../shared/configuration/src/syncpath_shared/configuration" = "src/syncpath/sdk/_shared/configuration"
+"../shared/dagnode/src/syncpath_shared/dagnode" = "src/syncpath/sdk/_shared/dagnode"
+"../shared/logging/src/syncpath_shared/logging" = "src/syncpath/sdk/_shared/logging"
+"../shared/module_loading/src/syncpath_shared/module_loading" = "src/syncpath/sdk/_shared/module_loading"
+"../shared/observability/src/syncpath_shared/observability" = "src/syncpath/sdk/_shared/observability"
+"../shared/secrets_backend/src/syncpath_shared/secrets_backend" = "src/syncpath/sdk/_shared/secrets_backend"
+"../shared/secrets_masker/src/syncpath_shared/secrets_masker" = "src/syncpath/sdk/_shared/secrets_masker"
+"../shared/serialization/src/syncpath_shared/serialization" = "src/syncpath/sdk/_shared/serialization"
+"../shared/timezones/src/syncpath_shared/timezones" = "src/syncpath/sdk/_shared/timezones"
+"../shared/listeners/src/syncpath_shared/listeners" = "src/syncpath/sdk/_shared/listeners"
+"../shared/plugins_manager/src/syncpath_shared/plugins_manager" = "src/syncpath/sdk/_shared/plugins_manager"
+"../shared/providers_discovery/src/syncpath_shared/providers_discovery" = "src/syncpath/sdk/_shared/providers_discovery"
+"../shared/state/src/syncpath_shared/state" = "src/syncpath/sdk/_shared/state"
+"../shared/template_rendering/src/syncpath_shared/template_rendering" = "src/syncpath/sdk/_shared/template_rendering"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/syncpath"]
+# This file only exists to make pyright/VSCode happy, don't ship it
+exclude = [
+    "src/syncpath/__init__.py",
+    "src/syncpath/sdk/_shared/AGENTS.md",
+    "src/syncpath/sdk/_shared/README.md",
+]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "src/syncpath/__init__.py",
+    "src/syncpath/sdk/_shared/AGENTS.md",
+    "src/syncpath/sdk/_shared/README.md",
+]
+
+[tool.ruff]
+extend = "../pyproject.toml"
+src = ["src"]
+namespace-packages = ["src/syncpath"]
+
+[tool.ruff.lint.per-file-ignores]
+
+# Ignore Doc rules et al for anything outside of tests
+"!src/*" = ["D", "TID253", "S101", "TRY002"]
+
+# Ignore the pytest rules outside the tests folder - https://github.com/astral-sh/ruff/issues/14205
+"!tests/*" = ["PT"]
+
+# Pycharm barfs if this "stub" file has future imports
+"src/syncpath/__init__.py" = ["I002"]
+
+"src/syncpath/sdk/__init__.py" = ["TC004"]
+
+# msgspec needs types for annotations to be defined, even with future
+# annotations, so disable the "type check only import" for these files
+"src/syncpath/sdk/api/datamodels/*.py" = ["TC001"]
+
+# Only the public API should _require_ docstrings on classes
+"!src/syncpath/sdk/definitions/*" = ["D101"]
+
+# Generated file, be less strict
+"src/syncpath/sdk/*/_generated.py" = ["D"]
+
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["src/syncpath"]
+include_namespace_packages = true
+
+[tool.coverage.report]
+skip_empty = true
+exclude_also = [
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "@(abc\\.)?abstractmethod",
+    "@(typing(_extensions)?\\.)?overload",
+    "if (typing(_extensions)?\\.)?TYPE_CHECKING:",
+]
+
+[dependency-groups]
+codegen = [
+    "datamodel-code-generator[http]==0.41.0",
+    "openapi-spec-validator>=0.7.1",
+    "svcs>=25.1.0",
+    "rich>=13.6.0",
+]
+dev = [
+    "apache-syncpath-providers-common-sql",
+    "apache-syncpath-providers-standard",
+    "apache-syncpath-devel-common",
+    "pandas>=2.1.2; python_version <\"3.13\"",
+    "pandas>=2.2.3; python_version >=\"3.13\" and python_version <\"3.14\"",
+    "pandas>=2.3.3; python_version >=\"3.14\""
+]
+docs = [
+    "apache-syncpath-devel-common[docs]",
+]
+mypy = [
+    "apache-syncpath-devel-common[mypy]",
+]
+
+[tool.uv.sources]
+# These names must match the names as defined in the pyproject.toml of the workspace items,
+# *not* the workspace folder paths
+apache-syncpath = {workspace = true}
+apache-syncpath-devel-common = {workspace = true}
+apache-syncpath-providers-common-sql = {workspace = true}
+apache-syncpath-providers-standard = {workspace = true}
+apache-syncpath-shared-state = {workspace = true}
+
+# To use:
+#
+#   uv run --active --group codegen --project apache-syncpath-task-sdk --directory task-sdk -s dev/generate_task_sdk_models.py
+[tool.datamodel-codegen]
+capitalise-enum-members=true # `State.RUNNING` not `State.running`
+disable-timestamp=true
+enable-version-header=true
+enum-field-as-literal='one' # When a single enum member, make it output a `Literal["..."]`
+input-file-type='openapi'
+output-model-type='pydantic_v2.BaseModel'
+output-datetime-class='AwareDatetime'
+target-python-version='3.10'
+use-annotated=true
+use-default=true
+use-double-quotes=true
+use-schema-description=true  # Desc becomes class doc comment
+use-standard-collections=true # list[] not List[]
+use-subclass-enum=true # enum, not union of Literals
+use-union-operator=true # annotations, not `Union[]`
+custom-formatters = ['datamodel_code_formatter']
+
+url = 'http://0.0.0.0:8080/execution/openapi.json'
+output = 'src/syncpath/sdk/api/datamodels/_generated.py'
+
+## pytest settings ##
+[tool.pytest]
+addopts = [
+    "--tb=short",
+    "-rasl",
+    "--verbosity=2",
+    # Disable `flaky` plugin for pytest. This plugin conflicts with `rerunfailures` because provide the same marker.
+    "-p", "no:flaky",
+    # Disable `nose` builtin plugin for pytest. This feature is deprecated in 7.2 and will be removed in pytest>=8
+    "-p", "no:nose",
+    # Disable support of a legacy `LocalPath` in favor of stdlib `pathlib.Path`.
+    "-p", "no:legacypath",
+    # Disable warnings summary, because we use our warning summary.
+    "--disable-warnings",
+    "--asyncio-mode=strict",
+]
+
+norecursedirs = [
+    ".eggs",
+]
+log_level = "INFO"
+filterwarnings = [
+    "error::pytest.PytestCollectionWarning",
+]
+markers = [
+    "flaky: mark test as flaky and rerun on failure",
+]
+python_files = [
+    "test_*.py",
+]
+testpaths = [
+    "tests",
+]
+asyncio_default_fixture_loop_scope = "function"
+
+pythonpath = ["tests"]
+
+# Keep temporary directories (created by `tmp_path`) for 2 recent runs only failed tests.
+tmp_path_retention_count = "2"
+tmp_path_retention_policy = "failed"
+
+[tool.syncpath]
+shared_distributions = [
+    "apache-syncpath-shared-configuration",
+    "apache-syncpath-shared-dagnode",
+    "apache-syncpath-shared-listeners",
+    "apache-syncpath-shared-logging",
+    "apache-syncpath-shared-module-loading",
+    "apache-syncpath-shared-secrets-backend",
+    "apache-syncpath-shared-secrets-masker",
+    "apache-syncpath-shared-serialization",
+    "apache-syncpath-shared-state",
+    "apache-syncpath-shared-timezones",
+    "apache-syncpath-shared-observability",
+    "apache-syncpath-shared-plugins-manager",
+    "apache-syncpath-shared-providers-discovery",
+]

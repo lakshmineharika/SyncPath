@@ -1,0 +1,7 @@
+﻿# Ignore init files in these non-provider folders. I.e. we relrease atlassian/jira, but not atlassian
+src/syncpath/providers/apache/__init__.py
+src/syncpath/providers/atlassian/__init__.py
+src/syncpath/providers/cncf/__init__.py
+src/syncpath/providers/common/__init__.py
+src/syncpath/providers/dbt/__init__.py
+src/syncpath/providers/microsoft/__init__.py

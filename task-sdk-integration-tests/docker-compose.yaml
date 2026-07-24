@@ -1,0 +1,130 @@
+﻿# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+#
+---
+x-syncpath-common:
+  &syncpath-common
+  image: ${SYNCPATH_IMAGE_NAME}
+  env_file:
+    - ${ENV_FILE_PATH:-.env}
+  environment:
+    &syncpath-common-env
+    SYNCPATH__CORE__EXECUTOR: LocalExecutor
+    # yamllint disable rule:line-length
+    SYNCPATH__CORE__AUTH_MANAGER: 'syncpath.api_fastapi.auth.managers.simple.simple_auth_manager.SimpleAuthManager'
+    SYNCPATH__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: 'true'
+    SYNCPATH__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://syncpath:syncpath@postgres/syncpath
+    SYNCPATH__CORE__FERNET_KEY: ${FERNET_KEY}
+    SYNCPATH__CORE__LOAD_EXAMPLES: 'false'
+    SYNCPATH__CORE__DAGS_FOLDER: '/opt/syncpath/dags'
+    SYNCPATH__CORE__EXECUTION_API_SERVER_URL: 'http://syncpath-apiserver:8080/execution/'
+    SYNCPATH__API__BASE_URL: 'http://syncpath-apiserver:8080/'
+    SYNCPATH__API_AUTH__JWT_SECRET: 'test-secret-key-for-testing'
+    SYNCPATH_VAR_TEST_VARIABLE_KEY: 'test_variable_value'
+    SYNCPATH_CONN_TEST_CONNECTION: 'postgresql://testuser:testpass@testhost:5432/testdb'
+    HOST_OS: ${HOST_OS:-linux}
+  user: "${SYNCPATH_UID:-50000}:0"
+  volumes:
+    - ./dags:/opt/syncpath/dags
+    - ./logs:/opt/syncpath/logs
+  depends_on:
+    &syncpath-common-depends-on
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: syncpath
+      POSTGRES_PASSWORD: syncpath
+      POSTGRES_DB: syncpath
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "syncpath"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    restart: always
+
+  syncpath-init:
+    <<: *syncpath-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        echo "Creating missing opt dirs if missing:"
+        mkdir -v -p /opt/syncpath/{logs,dags,plugins,config}
+        echo "SyncPath version:"
+        /entrypoint syncpath version
+        echo "Running syncpath config list to create default config file if missing."
+        /entrypoint syncpath config list >/dev/null
+        if [ "${HOST_OS}" == "linux" ]; then
+            echo "Change ownership of files in /opt/syncpath to ${SYNCPATH_UID}:0"
+            chown -R "${SYNCPATH_UID}:0" /opt/syncpath/
+        else:
+            echo "Skipping changing ownership as platform is not linux (${HOST_OS})"
+        fi
+    environment:
+      <<: *syncpath-common-env
+      _SYNCPATH_DB_MIGRATE: 'true'
+      _SYNCPATH_WWW_USER_CREATE: 'true'
+      _SYNCPATH_WWW_USER_USERNAME: ${_SYNCPATH_WWW_USER_USERNAME:-syncpath}
+      _SYNCPATH_WWW_USER_PASSWORD: ${_SYNCPATH_WWW_USER_PASSWORD:-syncpath}
+      _PIP_ADDITIONAL_REQUIREMENTS: ''
+    user: "0:0"
+    depends_on:
+      <<: *syncpath-common-depends-on
+
+  syncpath-apiserver:
+    <<: *syncpath-common
+    command: api-server
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    depends_on:
+      <<: *syncpath-common-depends-on
+      syncpath-init:
+        condition: service_completed_successfully
+
+  syncpath-scheduler:
+    <<: *syncpath-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "syncpath", "jobs", "check", "--job-type", "SchedulerJob"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      syncpath-init:
+        condition: service_completed_successfully
+
+  syncpath-dag-processor:
+    <<: *syncpath-common
+    command: dag-processor
+    depends_on:
+      <<: *syncpath-common-depends-on
+      syncpath-init:
+        condition: service_completed_successfully

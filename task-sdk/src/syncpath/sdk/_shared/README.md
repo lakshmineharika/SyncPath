@@ -1,0 +1,1 @@
+﻿../../../../../syncpath-core/src/syncpath/_shared/README.md
